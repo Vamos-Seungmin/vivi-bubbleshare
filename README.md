@@ -13,7 +13,7 @@
 
 | 확인하고 싶은 항목 | 바로가기 | 설명 |
 |---|---|---|
-| **실제 동작 녹화 영상** | [전체 데모 영상 (MP4)](docs/videos/00-vivi-full-demo.mp4) · [기능별 클립 보기](#기능별-동작-녹화-영상) | 과제 PDF의 01~06 요구사항이 실제로 동작하는 모습을 `ego-browser`로 녹화한 영상이에요. |
+| **실제 동작 녹화 영상** | [**GitHub에서 바로 재생하기 (`docs/videos`)**](docs/videos/README.md) · [기능별 클립 표](#기능별-동작-녹화-영상) | 파일 다운로드 없이 GitHub 웹 플레이어에서 전체 데모와 4개 기능 클립을 바로 재생할 수 있어요. |
 | **기획 · UI 디자인** | [데스크톱 UI 설계](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=103-2&t=F0cBWIOdHMUH1YNm-1) · [레퍼런스 분석](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=24-2) · [제품 기획](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=27-2) | `VIVI · Discovery & Actions` 화면 설계와 참고 서비스(GSC·AthenaHQ·Ahrefs) 분석을 볼 수 있어요. |
 | **로컬 웹 앱** | [`http://localhost:3000`](http://localhost:3000) | 주제 탐색, 원문·인용 비교, 작업 등록·관리를 직접 조작해 볼 수 있습니다. *(실행 후 접속)* |
 | **대화형 API 문서 (Scalar)** | [`http://localhost:3000/docs`](http://localhost:3000/docs) | 브라우저에서 API 명세를 읽고 로컬 서버로 직접 요청을 보내 응답을 확인해요. *(실행 후 접속)* |
@@ -170,17 +170,17 @@ docker compose exec db psql -U vivi -d vivi -c "SELECT included, exclusion_reaso
 
 ## 기능별 동작 녹화 영상
 
-로컬에서 앱을 띄우기 전에도 과제 PDF의 모든 요구사항이 어떻게 동작하는지 바로 눈으로 확인하실 수 있도록 `ego-browser`를 사용해 실제 구동 화면을 **고화질 `1440×900 · 30fps`**로 녹화했어요. 아래 미리보기를 클릭하면 전체 통합 영상이 열리며, 표에서 확인하고 싶은 기능 클립만 골라 보실 수도 있습니다.
+로컬에서 앱을 띄우거나 영상 파일을 내려받지 않아도, GitHub 웹 화면에서 곧장 재생할 수 있도록 `ego-browser`로 구동 화면(`1440×900 · 30fps`)을 녹화해 두었어요. 아래 플레이어에서 **전체 통합 데모 영상**을 바로 재생하거나, [**데모 영상 전용 페이지 (`docs/videos/README.md`)**](docs/videos/README.md)로 이동해 5개 클립을 모두 웹 플레이어로 확인하실 수 있습니다.
 
-[![VIVI 전체 시연 미리보기 — 클릭하면 고화질 30fps 전체 MP4 영상으로 이동합니다](docs/videos/vivi-demo-preview.gif)](docs/videos/00-vivi-full-demo.mp4)
+https://github.com/user-attachments/assets/6266832b-ab06-4bd1-bcfa-3df1c3aef709
 
-| 녹화 영상 (`30fps`) | 분량 | 시연하는 과제 PDF 요구사항 및 주요 동작 |
-|---|---:|---|
-| [**00 · 전체 통합 데모 영상**](docs/videos/00-vivi-full-demo.mp4) | `1분 32초` | 아래 네 가지 30fps 클립을 처음부터 끝까지 하나로 이어 붙인 전체 워크스루 영상입니다. |
-| [**01 · 주제 탐색 · 검색 · 필터 · 빈 상태 복구**](docs/videos/01-topic-discovery-and-filters.mp4) | `19초` | **`01 해결할 문제` · `02 프론트엔드/공통 품질`** — 언급률 하락 폭순 정렬(`CRM 도입 7/15 → 1/15`), 빈 검색 결과 안내와 즉시 초기화, 첫 회차 단독 vs 전후 회차·채널 필터 전환, 리드 관리 상세 진입을 보여 줍니다. |
-| [**02 · 근거 대조 · 입력 검증 · 작업 영속성(재시작)**](docs/videos/02-evidence-and-action-lifecycle.mp4) | `31초` | **`02 백엔드/핵심 흐름` · `03 자율 문제 해결`** — 3종 추천안(`Q066`·`Q068`·`Q070`) 비교, `Q068` 전후 원문·인용 대조, 잘못된 URL(`ftp://`) 입력 검증 오류 처리, 작업 등록(`201`) → 상태 변경(`진행 중` → `적용 완료`) → **실제 `docker compose restart app` 재기동 후 작업·이력·원안 복원**까지 한 번에 담았습니다. |
-| [**03 · 데이터 품질 정제 · 원가 계산 · 캐시 재사용**](docs/videos/03-data-quality-and-cost-optimization.mp4) | `22초` | **`04 비용 최적화` · `06 데이터 품질 검증`** — `456건 → 430건` 제외 사유 분리, `OBS0127` 요약값 불일치 자동 보정, `OBS0187` 실패 관측 분리, 월 원가(`$40.50 → $18.915` · 마진 `81.085%`) 및 신규 생성(`generated`) vs 캐시 재사용(`reused` · `1/48세트`) 동작을 시연합니다. |
-| [**04 · Scalar 대화형 API (워크플로우 · DB 위계 · 실시간 호출)**](docs/videos/04-scalar-api-live-requests.mp4) | `20초` | **`02 백엔드 API` · `05 기술 조건`** — 워크플로우 4단계 그룹과 DB 스키마 4계층(`L1`~`L4`)으로 구조화된 `/docs` Scalar 콘솔에서 `GET /api/topics`, `GET /api/actions`(재시작 후 보존된 작업 JSON), `Models` 위계를 실시간 확인합니다. |
+| 녹화 영상 (`30fps`) | 분량 | 바로 재생 / 원본 파일 | 시연하는 과제 PDF 요구사항 및 주요 동작 |
+|---|---:|---|---|
+| **00 · 전체 통합 데모 영상** | `1분 32초` | [**웹에서 바로 재생**](docs/videos/README.md#00--전체-통합-데모-영상-1분-32초) · [MP4](docs/videos/00-vivi-full-demo.mp4) | 아래 네 가지 30fps 클립을 처음부터 끝까지 하나로 이어 붙인 전체 워크스루 영상입니다. |
+| **01 · 주제 탐색 · 검색 · 필터 · 빈 상태 복구** | `19초` | [**웹에서 바로 재생**](docs/videos/README.md#01--주제-탐색--검색--필터--빈-상태-복구-19초) · [MP4](docs/videos/01-topic-discovery-and-filters.mp4) | **`01 해결할 문제` · `02 프론트엔드/공통 품질`** — 언급률 하락 폭순 정렬(`CRM 도입 7/15 → 1/15`), 빈 검색 결과 안내와 즉시 초기화, 첫 회차 단독 vs 전후 회차·채널 필터 전환, 리드 관리 상세 진입을 보여 줍니다. |
+| **02 · 근거 대조 · 입력 검증 · 작업 영속성(재시작)** | `31초` | [**웹에서 바로 재생**](docs/videos/README.md#02--근거-대조--입력-검증--작업-영속성재시작-31초) · [MP4](docs/videos/02-evidence-and-action-lifecycle.mp4) | **`02 백엔드/핵심 흐름` · `03 자율 문제 해결`** — 3종 추천안(`Q066`·`Q068`·`Q070`) 비교, `Q068` 전후 원문·인용 대조, 잘못된 URL(`ftp://`) 입력 검증 오류 처리, 작업 등록(`201`) → 상태 변경(`진행 중` → `적용 완료`) → **실제 `docker compose restart app` 재기동 후 작업·이력·원안 복원**까지 한 번에 담았습니다. |
+| **03 · 데이터 품질 정제 · 원가 계산 · 캐시 재사용** | `22초` | [**웹에서 바로 재생**](docs/videos/README.md#03--데이터-품질-정제--원가-계산--캐시-재사용-22초) · [MP4](docs/videos/03-data-quality-and-cost-optimization.mp4) | **`04 비용 최적화` · `06 데이터 품질 검증`** — `456건 → 430건` 제외 사유 분리, `OBS0127` 요약값 불일치 자동 보정, `OBS0187` 실패 관측 분리, 월 원가(`$40.50 → $18.915` · 마진 `81.085%`) 및 신규 생성(`generated`) vs 캐시 재사용(`reused` · `1/48세트`) 동작을 시연합니다. |
+| **04 · Scalar 대화형 API (워크플로우 · DB 위계 · 실시간 호출)** | `20초` | [**웹에서 바로 재생**](docs/videos/README.md#04--scalar-대화형-api-워크플로우--db-위계--실시간-호출-20초) · [MP4](docs/videos/04-scalar-api-live-requests.mp4) | **`02 백엔드 API` · `05 기술 조건`** — 워크플로우 4단계 그룹과 DB 스키마 4계층(`L1`~`L4`)으로 구조화된 `/docs` Scalar 콘솔에서 `GET /api/topics`, `GET /api/actions`(재시작 후 보존된 작업 JSON), `Models` 위계를 실시간 확인합니다. |
 
 ---
 
@@ -263,14 +263,14 @@ docker compose exec db psql -U vivi -d vivi -c "SELECT included, exclusion_reaso
 
 | 과제 항목 | 해결 방식 요약 | 바로 확인하기 |
 |---|---|---|
-| **01 · 해결할 문제** | 언급률이 가장 크게 떨어진 주제를 먼저 보여 주고, 전후 답변·인용 비교부터 개선 작업 등록까지 한 흐름으로 연결했습니다. | [녹화 클립 01](docs/videos/01-topic-discovery-and-filters.mp4) · [주제 탐색 화면](docs/images/topic-explorer.png) · [웹 앱 열기](http://localhost:3000) |
-| **02 · 프론트엔드 필수 기능** | 주제명 검색, 채널·회차 필터, 언급률 하락 폭 정렬, 추천 검토 및 작업 생성·편집·상태 필터 UI를 구현했습니다. | [녹화 클립 01](docs/videos/01-topic-discovery-and-filters.mp4) · [채널별 비교](docs/images/lead-comparison.png) · [화면 컴포넌트](src/components/) |
-| **02 · 백엔드 & DB 영속성** | PostgreSQL에 작업(`actions`)과 상태 변경 이력(`action_events`)을 트랜잭션으로 함께 저장해 새로고침·컨테이너 재시작 뒤에도 그대로 복원됩니다. | [녹화 클립 02](docs/videos/02-evidence-and-action-lifecycle.mp4) · [저장된 작업 화면](docs/images/saved-action.png) · [작업 도메인 코드](src/domain/actions.ts) |
-| **02 · API 연동 & 공통 품질** | 로딩·빈 검색 결과 초기화·오류 시 입력 초안 유지 후 재시도를 지원하며, 서버는 잘못된 URL·적용일·상태 역전(`409`)을 엄격히 검증합니다. | [녹화 클립 02](docs/videos/02-evidence-and-action-lifecycle.mp4) · [빈 검색 결과](docs/images/empty-search.png) · [HTTP 통합 테스트](scripts/test-api.mjs) |
-| **03 · 자율 문제 해결** | 추천안마다 개별 질문·전후 답변·선택 인용·기대 결과물을 스냅샷으로 보존해 작업명 변경 후에도 최초 근거를 복원합니다. | [녹화 클립 02](docs/videos/02-evidence-and-action-lifecycle.mp4) · [Q068 근거 대조](docs/images/citation-comparison.png) · [데이터·근거 모델](docs/data-and-quality.md#3부--작업명을-바꿔도-왜-처음-근거가-남나요) |
-| **04 · 원가·품질·규모 변화** | 근거 캐시와 S·L·M 티어 분리로 월 원가 `$18.915`(마진 `81.085%`) 및 48세트 예산 보호를 구현하고 1,000회 재현 스크립트로 검증했습니다. | [녹화 클립 03](docs/videos/03-data-quality-and-cost-optimization.mp4) · [비용 화면](docs/images/monthly-cost.png) · [원가·확장 분석](docs/cost-and-verification.md#1부--월-원가-계산과-모델-티어-최적화) |
-| **05 · 기술 조건 & 문서화** | React 19 + TypeScript + Next.js(Node.js) + PostgreSQL(Drizzle)을 Docker Compose로 묶고, Figma·Scalar·Drizzle Studio 가이드를 갖췄습니다. | [녹화 클립 04](docs/videos/04-scalar-api-live-requests.mp4) · [아키텍처·API](docs/architecture-and-api.md) · [Scalar 열기](http://localhost:3000/docs) |
-| **06 · 검증 및 한계 설명** | OpenAPI 스키마 대조 테스트 5종, 2,679행 적재 전수 대조, 모바일·데스크톱 화면 검수를 통과했습니다. | [전체 데모 영상](docs/videos/00-vivi-full-demo.mp4) · [전체 검증 리포트](docs/cost-and-verification.md#2부--자동화-테스트와-재현-환경) |
+| **01 · 해결할 문제** | 언급률이 가장 크게 떨어진 주제를 먼저 보여 주고, 전후 답변·인용 비교부터 개선 작업 등록까지 한 흐름으로 연결했습니다. | [클립 01 재생](docs/videos/README.md#01--주제-탐색--검색--필터--빈-상태-복구-19초) · [주제 탐색 화면](docs/images/topic-explorer.png) · [웹 앱 열기](http://localhost:3000) |
+| **02 · 프론트엔드 필수 기능** | 주제명 검색, 채널·회차 필터, 언급률 하락 폭 정렬, 추천 검토 및 작업 생성·편집·상태 필터 UI를 구현했습니다. | [클립 01 재생](docs/videos/README.md#01--주제-탐색--검색--필터--빈-상태-복구-19초) · [채널별 비교](docs/images/lead-comparison.png) · [화면 컴포넌트](src/components/) |
+| **02 · 백엔드 & DB 영속성** | PostgreSQL에 작업(`actions`)과 상태 변경 이력(`action_events`)을 트랜잭션으로 함께 저장해 새로고침·컨테이너 재시작 뒤에도 그대로 복원됩니다. | [클립 02 재생](docs/videos/README.md#02--근거-대조--입력-검증--작업-영속성재시작-31초) · [저장된 작업 화면](docs/images/saved-action.png) · [작업 도메인 코드](src/domain/actions.ts) |
+| **02 · API 연동 & 공통 품질** | 로딩·빈 검색 결과 초기화·오류 시 입력 초안 유지 후 재시도를 지원하며, 서버는 잘못된 URL·적용일·상태 역전(`409`)을 엄격히 검증합니다. | [클립 02 재생](docs/videos/README.md#02--근거-대조--입력-검증--작업-영속성재시작-31초) · [빈 검색 결과](docs/images/empty-search.png) · [HTTP 통합 테스트](scripts/test-api.mjs) |
+| **03 · 자율 문제 해결** | 추천안마다 개별 질문·전후 답변·선택 인용·기대 결과물을 스냅샷으로 보존해 작업명 변경 후에도 최초 근거를 복원합니다. | [클립 02 재생](docs/videos/README.md#02--근거-대조--입력-검증--작업-영속성재시작-31초) · [Q068 근거 대조](docs/images/citation-comparison.png) · [데이터·근거 모델](docs/data-and-quality.md#3부--작업명을-바꿔도-왜-처음-근거가-남나요) |
+| **04 · 원가·품질·규모 변화** | 근거 캐시와 S·L·M 티어 분리로 월 원가 `$18.915`(마진 `81.085%`) 및 48세트 예산 보호를 구현하고 1,000회 재현 스크립트로 검증했습니다. | [클립 03 재생](docs/videos/README.md#03--데이터-품질-정제--원가-계산--캐시-재사용-22초) · [비용 화면](docs/images/monthly-cost.png) · [원가·확장 분석](docs/cost-and-verification.md#1부--월-원가-계산과-모델-티어-최적화) |
+| **05 · 기술 조건 & 문서화** | React 19 + TypeScript + Next.js(Node.js) + PostgreSQL(Drizzle)을 Docker Compose로 묶고, Figma·Scalar·Drizzle Studio 가이드를 갖췄습니다. | [클립 04 재생](docs/videos/README.md#04--scalar-대화형-api-워크플로우--db-위계--실시간-호출-20초) · [아키텍처·API](docs/architecture-and-api.md) · [Scalar 열기](http://localhost:3000/docs) |
+| **06 · 검증 및 한계 설명** | OpenAPI 스키마 대조 테스트 5종, 2,679행 적재 전수 대조, 모바일·데스크톱 화면 검수를 통과했습니다. | [전체 데모 영상 재생](docs/videos/README.md) · [전체 검증 리포트](docs/cost-and-verification.md#2부--자동화-테스트와-재현-환경) |
 
 ### 완성 범위와 후속 과제
 
