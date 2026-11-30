@@ -14,7 +14,7 @@
 | 확인하고 싶은 항목 | 바로가기 | 설명 |
 |---|---|---|
 | **실제 동작 녹화 영상** | [**GitHub에서 바로 재생하기 (`docs/videos`)**](docs/videos/README.md) · [기능별 클립 표](#기능별-동작-녹화-영상) | 파일 다운로드 없이 GitHub 웹 플레이어에서 전체 데모와 4개 기능 클립을 바로 재생할 수 있어요. |
-| **기획 · UI 디자인** | [데스크톱 UI 설계](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=103-2&t=F0cBWIOdHMUH1YNm-1) · [레퍼런스 분석](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=24-2) · [제품 기획](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=27-2) | `VIVI · Discovery & Actions` 화면 설계와 참고 서비스(GSC·AthenaHQ·Ahrefs) 분석을 볼 수 있어요. |
+| **기획 · UI 디자인** | [데스크톱 첫 화면 (`주제 탐색`)](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=105-112) · [전체 화면 보드](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=103-2) · [레퍼런스 분석](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=24-2) · [제품 기획](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=27-2) | `VIVI · Discovery & Actions` 화면 설계와 참고 서비스(GSC·AthenaHQ·Ahrefs) 분석을 볼 수 있어요. |
 | **로컬 웹 앱** | [`http://localhost:3000`](http://localhost:3000) | 주제 탐색, 원문·인용 비교, 작업 등록·관리를 직접 조작해 볼 수 있습니다. *(실행 후 접속)* |
 | **대화형 API 문서 (Scalar)** | [`http://localhost:3000/docs`](http://localhost:3000/docs) | 브라우저에서 API 명세를 읽고 로컬 서버로 직접 요청을 보내 응답을 확인해요. *(실행 후 접속)* |
 | **OpenAPI 3.1 원본 스펙** | [`http://localhost:3000/api/openapi.json`](http://localhost:3000/api/openapi.json) | 서버의 Zod 스키마에서 자동 생성되는 OpenAPI JSON 문서입니다. *(실행 후 접속)* |
@@ -88,8 +88,8 @@ npm run dev
 화면 레이아웃과 정보 구조는 처음부터 백지에서 그리는 대신, 마케터들이 실제로 검색·AI 가시성 분석에 사용하는 **Google Search Console**, **AthenaHQ**, **Ahrefs**의 실사용 흐름을 먼저 뜯어보고 VIVI의 목적에 맞게 재구성했어요. 전체 기획 과정과 UI 설계는 Figma에서 바로 확인하실 수 있습니다.
 
 - **핵심 Figma 페이지 바로가기**:
-  - [데스크톱 · 주제에서 작업까지 (`UI 화면 설계`)](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=103-2&t=F0cBWIOdHMUH1YNm-1)
-  - [제품 기획 · 판단과 우선순위 (`기획 의도 · 모델 선택`)](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=27-2)
+  - [데스크톱 첫 메인 화면 (`주제 탐색 · 전체 · 1`)](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=105-112) · [데스크톱 전체 106개 화면 오버뷰](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=103-2)
+  - [제품 기획 · 판단과 우선순위 (`기획 의도 · 모델 선택`)](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=28-2) · [기획 페이지 전체](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=27-2)
   - [레퍼런스 서비스들 전체 보드](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=24-2) · [실사용 레퍼런스 · 14개 흐름 목차](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=51-282) · [데스크톱 설계 방향 도출](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=25-2)
 
 | 참고한 레퍼런스 서비스 | VIVI 기획·설계에 반영한 포인트 | Figma 섹션 바로가기 |

@@ -139,8 +139,8 @@ docker compose exec app npm run cost:replay
 구현된 화면과 대조해 볼 수 있는 Figma 설계 프레임 바로가기입니다.
 
 - **전체 디자인 및 기획 파일**:
-  - [데스크톱 · 주제에서 작업까지 (메인 UI 캔버스)](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=103-2&t=F0cBWIOdHMUH1YNm-1)
-  - [제품 기획 · 판단과 우선순위](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=27-2)
+  - [데스크톱 첫 메인 프레임 (`주제 탐색 · 전체 · 1`)](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=105-112) · [데스크톱 전체 106개 화면 오버뷰](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=103-2)
+  - [제품 기획 · 판단과 우선순위 (`제품 기획과 모델 선택`)](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=28-2) · [전체 페이지](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=27-2)
   - [레퍼런스 서비스들 전체 보드](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=24-2) ([14개 흐름 목차](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=51-282) · [Google Search Console](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=51-179) · [AthenaHQ 흐름](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=51-85) / [섹션](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=25-36) · [Ahrefs 흐름](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=51-2) / [Brand Radar 섹션](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=25-79))
 - **세부 흐름별 프레임**:
   - [첫 회차(9월 15일) 주제 목록](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=205-1630)
