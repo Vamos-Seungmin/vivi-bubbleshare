@@ -8,5 +8,6 @@ node_modules/
 next-env.d.ts
 *.log
 
-# Local assignment brief
+# 제출에 사용하는 과제 안내문
 /*.pdf
+!/버블쉐어 개발자 과제전형.pdf
