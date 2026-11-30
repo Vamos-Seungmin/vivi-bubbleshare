@@ -12,6 +12,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/db-migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env scripts/db-seed.ts",
+    "db:studio": "drizzle-kit studio",
     "test:api": "node --test scripts/test-api.mjs",
     "cost:replay": "tsx --env-file-if-exists=.env scripts/replay-cost.ts"
   },

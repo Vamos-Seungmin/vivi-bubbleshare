@@ -26,5 +26,6 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:3000"
+      - "127.0.0.1:${STUDIO_PORT:-4983}:4983"
 volumes:
   pgdata:

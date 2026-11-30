@@ -3,5 +3,5 @@ export default defineConfig({
   dialect: 'postgresql',
   schema: './src/db/schema.ts',
   out: './drizzle',
-  dbCredentials: { url: process.env.DATABASE_URL ?? 'postgres://vivi:vivi@localhost:5432/vivi' },
+  dbCredentials: { url: process.env.DATABASE_URL ?? 'postgresql://vivi:vivi_local@127.0.0.1:5432/vivi' },
 });
