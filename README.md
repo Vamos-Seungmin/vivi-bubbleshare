@@ -6,16 +6,33 @@ OrbitCRM은 고객과 영업 기회를 관리하는 가상의 서비스입니다
 
 ## 로컬 실행
 
-Docker와 Docker Compose를 준비한 뒤 아래 명령을 실행합니다. 첫 실행 때 앱과 PostgreSQL 데이터베이스가 함께 시작됩니다. 별도 AI 계정이나 API 키는 필요하지 않습니다.
+### 1. 내 컴퓨터를 준비합니다
+
+저장소를 읽을 수 있는 GitHub 계정과 Git, Docker Compose가 필요합니다. 처음이라면 Git과 Docker Desktop을 설치한 뒤 Docker Desktop을 실행합니다. Docker가 앱과 데이터베이스를 함께 준비하므로 Node.js나 PostgreSQL을 따로 설치할 필요가 없습니다. [Git 설치](https://git-scm.com/downloads/) · [Mac용 Docker 설치](https://docs.docker.com/desktop/setup/install/mac-install/) · [Windows용 Docker 설치](https://docs.docker.com/desktop/setup/install/windows-install/)
+
+Mac에서는 터미널, Windows에서는 PowerShell을 열고 아래 두 명령을 입력합니다. 각각 버전 번호가 나오면 다음 단계로 넘어갑니다.
+
+```sh
+git --version
+docker compose version
+```
+
+### 2. 프로젝트를 받고 실행합니다
+
+아래 명령을 한 줄씩 실행합니다. 첫 두 줄은 저장소를 내려받고 그 폴더로 이동합니다. 세 번째 줄은 로컬 설정 예시를 복사하고, 마지막 줄은 앱과 DB를 백그라운드에서 시작합니다. AI 서비스 계정이나 API 키는 필요하지 않습니다.
 
 ```sh
 git clone https://github.com/Vamos-Seungmin/vivi-bubbleshare.git
 cd vivi-bubbleshare
 cp .env.example .env
-docker compose up --build
+docker compose up --build -d
 ```
 
-터미널에 Next.js의 `Ready`가 표시되면 앱을 엽니다. API를 직접 호출해 보려면 같은 서버에서 제공하는 Scalar 화면을 엽니다. [앱 열기](http://localhost:3000) · [Scalar 열기](http://localhost:3000/docs) · [개발 환경과 실행 문제 해결](docs/architecture.md)
+### 3. 첫 화면이 열리는지 확인합니다
+
+`docker compose logs app`에서 `Ready`가 보이면 아래 앱 링크를 엽니다. 첫 빌드에는 다운로드 시간이 걸립니다. **주제 탐색**에 15개 주제가 보이고 맨 위에 **CRM 도입 · 7/15 → 1/15**가 표시되면 DB의 예시 데이터를 읽은 것입니다. [앱 열기](http://localhost:3000) · [첫 화면 스크린샷](docs/images/topic-explorer.png)
+
+사용을 마치면 같은 폴더에서 `docker compose down`을 실행합니다. 다음에는 `docker compose up -d`로 저장한 작업을 이어서 확인할 수 있습니다. 연결 오류나 한글 폴더의 빌드 오류가 생기면 환경별 안내를 확인합니다. [개발 서버·포트·문제 해결](docs/architecture.md)
 
 ## 어떤 데이터가 들어 있고, 분석기는 무엇을 하나요?
 
@@ -25,14 +42,40 @@ docker compose up --build
 
 ## 대표 시연
 
-1. **주제 탐색 → 리드 관리 → Perplexity**를 엽니다. 같은 질문 5개에서 자사 언급이 **9월 15일 5건 → 10월 6일 0건**으로 줄었습니다.
-2. 둘째 추천 **문의 폼 연결 절차 보강하기**의 **근거 확인 · 작업 준비**를 엽니다. 질문 Q068의 이전 답변과 최근 답변에서 어떤 자료를 인용했는지 읽습니다.
-3. 제목을 정해 **내 작업에 등록**합니다. **내 작업**에서 이름을 고치고 상태를 **할 일 → 진행 중 → 적용 완료**로 바꿉니다. 마지막 단계에서 실제 적용일을 입력합니다.
-4. `docker compose restart` 후 같은 작업을 다시 엽니다. 바꾼 제목과 진행 이력, 처음 제안받은 **설정 체크리스트**와 두 답변의 인용을 함께 확인합니다.
+아래는 ego-browser로 실제 앱을 조작해 찍은 화면입니다. 앱 링크는 **내 컴퓨터에서 VIVI를 실행한 뒤** 열 수 있고, 스크린샷은 GitHub에서 바로 볼 수 있습니다.
 
-**직접 정의한 기능은 추천마다 선택 근거를 보관하는 것입니다.** 작업명이 바뀐 뒤에도 “왜 이 일을 시작했나요?”에 답할 수 있어야 한다고 보았습니다. 성공 기준은 세 추천이 각자의 질문과 결과물을 열고, 등록한 작업에서는 재시작 후에도 처음 선택한 근거가 열리는 것입니다. ego lite에서 세 경로를 확인했고, 위 작업에서 두 답변과 선택 인용이 그대로 복원됐습니다. [제품 설계와 검증 가설](docs/product.md)
+### 1. 어떤 질문에서 우리 브랜드가 사라졌나요?
 
-![15개 주제 중 CRM 도입의 자사 언급이 7건에서 1건으로 줄어든 주제 탐색 화면](docs/images/topic-explorer.png)
+**주제 탐색 → 리드 관리 → Perplexity**를 엽니다. 9월 15일에는 같은 질문 5개 모두에서 OrbitCRM이 언급됐지만, 10월 6일에는 한 번도 언급되지 않았습니다. **질문·답변 보기**를 누르면 개별 질문의 원문으로 이동할 수 있습니다. [이 비교 화면 열기](http://localhost:3000/topics/lead?round=SNAP-2&channel=Perplexity)
+
+![리드 관리의 Perplexity 답변에서 자사 언급률이 100%에서 0%로 떨어진 화면](docs/images/lead-comparison.png)
+
+### 2. 어떤 자료를 보고 무엇을 고치면 되나요?
+
+**이 인사이트에서 시작할 작업**에서 둘째 추천 **문의 폼 연결 절차 보강하기 → 근거 확인 · 작업 준비**를 선택합니다. **답변 근거**에서 Q068의 전후 답변을 나란히 읽고 ‘추천에 사용한 인용’을 확인합니다. 위쪽 **내 작업 준비**에서 작업명을 정하고 **내 작업에 등록**을 누릅니다. [작업 등록 화면 보기](docs/images/recommendation-draft.png)
+
+![Q068의 이전 답변과 최근 답변을 나란히 보여 주고 각 답변에서 추천에 사용한 인용을 표시한 화면](docs/images/citation-comparison.png)
+
+### 3. 작업명을 바꿔도 처음의 근거가 남나요?
+
+왼쪽 **내 작업 → 등록한 작업**에서 방금 만든 작업을 엽니다. **작업 정보·상태 편집**에서 제목과 상태를 바꾸고 **변경 저장**을 누릅니다. **적용 완료**를 선택하면 적용일도 입력합니다. 같은 프로젝트 폴더에서 `docker compose restart`를 실행한 뒤 작업을 다시 열어봅니다. 고친 제목과 진행 기록이 남고, **답변 근거**를 펼치면 처음 선택한 Q068의 원문과 인용이 다시 열립니다. [내 작업 목록 열기](http://localhost:3000/actions)
+
+![작업명을 바꾼 뒤에도 최초 추천의 설정 체크리스트와 적용 완료까지의 진행 기록이 남아 있는 화면](docs/images/saved-action.png)
+
+**직접 정의한 기능은 추천마다 선택 근거를 보관하는 것입니다.** 작업명이 바뀐 뒤에도 “왜 이 일을 시작했나요?”에 답할 수 있어야 한다고 보았습니다. 성공 기준은 세 추천이 각각의 질문과 결과물을 열고, 저장한 작업에서는 재시작 후에도 같은 근거가 열리는 것입니다. 세 추천과 재시작 후 복원을 실제 앱에서 확인했습니다. [제품 가설과 성공 기준](docs/product.md)
+
+## 과제 PDF와 구현을 대조하려면
+
+| PDF에서 요구한 것 | 어디에서 어떻게 해결했나요? | 직접 확인하기 |
+|---|---|---|
+| **01 · 해결할 문제** | 어떤 주제의 자사 언급이 가장 많이 줄었는지 보여 주고, 그 주제에서 답변과 수정할 작업까지 이어집니다. | [주제 탐색 화면](docs/images/topic-explorer.png) · [앱 열기](http://localhost:3000) |
+| **02 · 분석 목록·상세, 검색·필터·정렬** | 주제명을 검색하거나 AI 채널을 고릅니다. 두 회차 모두 유효한 답변을 비교해 언급률 하락 폭이 큰 주제부터 보여 줍니다. | [채널별 상세 화면](docs/images/lead-comparison.png) · [비교 기준](docs/data-quality.md) |
+| **02 · 작업 생성·조회·상태 변경과 DB 저장** | 추천을 작업으로 등록하고 상태를 변경합니다. 실제 API가 PostgreSQL에 작업과 이력을 함께 저장해 새로고침·서버 재시작 뒤에도 복원합니다. | [등록 폼](docs/images/recommendation-draft.png) · [저장된 작업](docs/images/saved-action.png) · [작업 저장 코드](src/domain/actions.ts) |
+| **02 · 실제 API 연동과 예외 처리** | 조회 중에는 로딩 안내를, 검색 결과가 없으면 필터를 지울 수 있는 버튼을 보여 줍니다. 서버는 잘못된 URL·적용일을 검사하고, 저장 실패 시 화면에서 작성한 초안으로 재시도할 수 있습니다. | [빈 검색 결과](docs/images/empty-search.png) · [실제 API의 200 응답](docs/images/scalar-topics.png) · [오류·재시도 테스트](scripts/test-api.mjs) |
+| **03 · 사용자의 판단을 돕는 자율 기능** | 같은 주제에서 나온 추천 세 개에 각기 다른 질문·답변·인용·기대 결과물을 연결합니다. 마케터는 근거를 비교해 할 일을 고릅니다. | [Q068 근거 대조](docs/images/citation-comparison.png) · [가설과 검증](docs/product.md) |
+| **04 · 원가·품질·규모 변화** | **수집·사용량 → 월 원가와 분석 한도 계산 기준**에서 계산 예시를 확인합니다. 별도 DB에서 1,000회 요청을 재현해 신규·재사용·대기 건수를 셌습니다. | [비용 화면](docs/images/monthly-cost.png) · [실험 명령·모델 품질·고객 증가 시 계산](docs/costs.md) |
+| **05 · 기술 조건과 제출물** | React와 TypeScript 화면, Node.js API를 Next.js 한 앱으로 제공합니다. Docker로 실행한 뒤 Scalar에서 주제 조회 요청을 직접 보낼 수 있습니다. | [실행 구조](docs/architecture.md) · [Scalar 열기](http://localhost:3000/docs) · [응답 화면](docs/images/scalar-topics.png) |
+| **06 · 평가 관점과 검증 근거** | 대표 시연은 위 세 단계로 따라갈 수 있습니다. 데이터 품질 화면에서는 456건 중 430건을 채택한 이유를, 검수표에서는 실제 확인한 동작과 후속 검증 범위를 찾아볼 수 있습니다. | [데이터 품질 화면](docs/images/quality-review.png) · [요구사항별 검수표](docs/verification.md) |
 
 ## 왜 분류에는 S, 진단에는 L, 초안에는 M을 쓰나요?
 
