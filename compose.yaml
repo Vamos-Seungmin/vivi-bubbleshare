@@ -1,0 +1,30 @@
+name: vivi-bubbleshare
+services:
+  db:
+    image: postgres:18.7-bookworm
+    environment:
+      POSTGRES_DB: vivi
+      POSTGRES_USER: vivi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vivi_local}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vivi -d vivi"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://vivi:${POSTGRES_PASSWORD:-vivi_local}@db:5432/vivi
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: 1
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+volumes:
+  pgdata:

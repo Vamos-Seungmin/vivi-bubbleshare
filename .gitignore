@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+.next/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+next-env.d.ts
+*.log
+
+# Local assignment brief
+/*.pdf
