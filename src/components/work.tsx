@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type DragEvent, type FormEvent } from "react";
 import type {
   Action,
   ActionDetail,
@@ -275,19 +275,383 @@ function BoardSuggestions({ topic, from }: { topic: string; from: string }) {
   );
 }
 
+const kanbanColumns: {
+  id: ActionState;
+  label: string;
+  subtitle: string;
+  emptyText: string;
+}[] = [
+  {
+    id: "todo",
+    label: states.todo,
+    subtitle: "검토 후 착수 전인 작업",
+    emptyText: "할 일로 대기 중인 작업이 없습니다",
+  },
+  {
+    id: "in_progress",
+    label: states.in_progress,
+    subtitle: "작성·보강을 진행 중인 작업",
+    emptyText: "진행 중인 작업이 없습니다",
+  },
+  {
+    id: "applied",
+    label: states.applied,
+    subtitle: "반영 확정 · 다른 상태로 전이 불가",
+    emptyText: "적용 완료된 작업이 없습니다",
+  },
+];
+
+function ApplyConfirmModal({
+  action,
+  onCancel,
+  onConfirm,
+}: {
+  action: Action;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onCancel();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onCancel]);
+
+  return (
+    <div className="modal-backdrop" onClick={onCancel}>
+      <div
+        className="modal-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="apply-confirm-title"
+        aria-describedby="apply-confirm-desc"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span className="eyebrow">상태 확정 확인</span>
+        <h3 id="apply-confirm-title">‘적용 완료’ 상태로 확정할까요?</h3>
+        <div className="modal-target">
+          <small>대상 작업</small>
+          <strong>{action.title}</strong>
+        </div>
+        <p id="apply-confirm-desc">
+          ‘적용 완료’ 열에 놓으면 오늘 날짜로 적용일이 기록되며, 확정 후에는
+          ‘할 일’이나 ‘진행 중’ 등 다른 상태로 다시 전이할 수 없습니다.
+        </p>
+        <div className="modal-actions">
+          <button type="button" className="button" onClick={onCancel}>
+            취소
+          </button>
+          <button
+            type="button"
+            className="button primary"
+            onClick={onConfirm}
+            autoFocus
+          >
+            적용 완료로 확정
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function KanbanBoard({
+  actions,
+  from,
+  onRefresh,
+}: {
+  actions: Action[];
+  from: string;
+  onRefresh: () => void;
+}) {
+  const [overrides, setOverrides] = useState<Record<string, Partial<Action>>>(
+    {},
+  );
+  const [savingIds, setSavingIds] = useState<string[]>([]);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<ActionState | null>(null);
+  const [confirmingAction, setConfirmingAction] = useState<Action | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setOverrides({});
+  }, [actions]);
+
+  const merged = actions.map((a) =>
+    overrides[a.action_id] ? { ...a, ...overrides[a.action_id] } : a,
+  );
+  const draggedAction = draggedId
+    ? merged.find((x) => x.action_id === draggedId)
+    : undefined;
+
+  async function commitTransition(action: Action, nextStatus: ActionState) {
+    const now = new Date().toISOString();
+    const optimistic: Partial<Action> = {
+      status: nextStatus,
+      updated_at: now,
+      ...(nextStatus === "applied" ? { applied_at: now } : {}),
+    };
+    setError("");
+    setOverrides((prev) => ({ ...prev, [action.action_id]: optimistic }));
+    setSavingIds((prev) => [...prev, action.action_id]);
+    try {
+      const payload: Record<string, string> = { status: nextStatus };
+      if (nextStatus === "applied") payload.applied_at = now;
+      const saved = await api<Action>("/api/actions/" + action.action_id, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      });
+      setOverrides((prev) => ({ ...prev, [action.action_id]: saved }));
+      onRefresh();
+    } catch (e) {
+      setOverrides((prev) => {
+        const next = { ...prev };
+        delete next[action.action_id];
+        return next;
+      });
+      setError((e as Error).message);
+    } finally {
+      setSavingIds((prev) => prev.filter((id) => id !== action.action_id));
+    }
+  }
+
+  function requestTransition(action: Action, nextStatus: ActionState) {
+    if (action.status === nextStatus || savingIds.includes(action.action_id))
+      return;
+    if (action.status === "applied") {
+      setError("적용 완료로 확정된 작업은 다른 상태로 전이할 수 없습니다.");
+      return;
+    }
+    if (nextStatus === "applied") {
+      setConfirmingAction(action);
+      return;
+    }
+    void commitTransition(action, nextStatus);
+  }
+
+  function handleDragStart(e: DragEvent<HTMLElement>, action: Action) {
+    if (action.status === "applied" || savingIds.includes(action.action_id)) {
+      e.preventDefault();
+      return;
+    }
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", action.action_id);
+    setDraggedId(action.action_id);
+    setError("");
+  }
+
+  function handleDrop(e: DragEvent<HTMLElement>, targetStatus: ActionState) {
+    e.preventDefault();
+    setDropTarget(null);
+    const rawId = draggedId || e.dataTransfer.getData("text/plain");
+    setDraggedId(null);
+    const found = merged.find((x) => x.action_id === rawId);
+    if (found && found.status !== targetStatus) {
+      requestTransition(found, targetStatus);
+    }
+  }
+
+  return (
+    <>
+      {error && (
+        <div className="error" role="alert">
+          {error}
+        </div>
+      )}
+      {actions.length === 0 && (
+        <div className="callout">
+          등록한 작업이 아직 없습니다. 위의 ‘이번 회차 추천’에서 작업을 등록하면{" "}
+          <strong>할 일</strong> 열에 카드가 추가됩니다.
+        </div>
+      )}
+      <div className="kanban-board" aria-label="등록한 작업 칸반 보드">
+        {kanbanColumns.map((col) => {
+          const items = merged
+            .filter((a) => a.status === col.id)
+            .sort(
+              (a, b) =>
+                b.updated_at.localeCompare(a.updated_at) ||
+                b.created_at.localeCompare(a.created_at),
+            );
+          const canAccept = draggedAction
+            ? draggedAction.status !== "applied" &&
+              draggedAction.status !== col.id
+            : true;
+          const isDropActive =
+            dropTarget === col.id &&
+            (!draggedAction ||
+              (draggedAction.status !== "applied" &&
+                draggedAction.status !== col.id));
+          return (
+            <section
+              key={col.id}
+              data-column={col.id}
+              aria-label={col.label + " 열"}
+              className={
+                "kanban-column" + (isDropActive ? " drop-active" : "")
+              }
+              onDragOver={(e) => {
+                if (!canAccept) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+                if (dropTarget !== col.id) setDropTarget(col.id);
+              }}
+              onDragEnter={(e) => {
+                if (!canAccept) return;
+                e.preventDefault();
+                if (dropTarget !== col.id) setDropTarget(col.id);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setDropTarget((cur) => (cur === col.id ? null : cur));
+                }
+              }}
+              onDrop={(e) => handleDrop(e, col.id)}
+            >
+              <header className="kanban-column-header">
+                <div className="kanban-column-title">
+                  <span className={"status-dot " + col.id} aria-hidden />
+                  <h3>{col.label}</h3>
+                  <span className="kanban-count">{items.length}</span>
+                </div>
+                <p>{col.subtitle}</p>
+              </header>
+              <div className="kanban-cards">
+                {items.length ? (
+                  items.map((a) => {
+                    const isLocked = a.status === "applied";
+                    const isSaving = savingIds.includes(a.action_id);
+                    const isDragging = draggedId === a.action_id;
+                    return (
+                      <article
+                        key={a.action_id}
+                        data-action-id={a.action_id}
+                        data-status={a.status}
+                        draggable={!isLocked && !isSaving}
+                        onDragStart={(e) => handleDragStart(e, a)}
+                        onDragEnd={() => {
+                          setDraggedId(null);
+                          setDropTarget(null);
+                        }}
+                        className={
+                          "kanban-card" +
+                          (isLocked ? " locked" : "") +
+                          (isDragging ? " dragging" : "") +
+                          (isSaving ? " saving" : "")
+                        }
+                      >
+                        <div className="kanban-card-top">
+                          {isLocked ? (
+                            <span className="badge locked-badge">
+                              확정됨 · 이동 불가
+                            </span>
+                          ) : (
+                            <span className="drag-handle" aria-hidden>
+                              ⠿ 드래그해 이동
+                            </span>
+                          )}
+                          <span className="kanban-date">
+                            {isLocked
+                              ? "적용 " + formatDate(a.applied_at)
+                              : formatDate(a.updated_at)}
+                          </span>
+                        </div>
+                        <Link
+                          draggable={false}
+                          className="kanban-card-title"
+                          href={href("/actions/" + a.action_id, { from })}
+                        >
+                          {a.title}
+                        </Link>
+                        <p className="kanban-url">
+                          {a.target_url || "대상 URL 미지정"}
+                        </p>
+                        <div className="kanban-card-footer">
+                          <Link
+                            draggable={false}
+                            className="text-link kanban-detail"
+                            href={href("/actions/" + a.action_id, { from })}
+                          >
+                            상세 · 근거 ›
+                          </Link>
+                          {!isLocked && (
+                            <div
+                              className="kanban-quick-moves"
+                              aria-label="상태 빠른 변경"
+                            >
+                              {a.status === "in_progress" && (
+                                <button
+                                  type="button"
+                                  className="kanban-step-btn"
+                                  disabled={isSaving}
+                                  onClick={() => requestTransition(a, "todo")}
+                                >
+                                  ← 할 일
+                                </button>
+                              )}
+                              {a.status === "todo" && (
+                                <button
+                                  type="button"
+                                  className="kanban-step-btn"
+                                  disabled={isSaving}
+                                  onClick={() =>
+                                    requestTransition(a, "in_progress")
+                                  }
+                                >
+                                  진행 중 →
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="kanban-step-btn apply-step"
+                                disabled={isSaving}
+                                onClick={() => requestTransition(a, "applied")}
+                              >
+                                적용 완료 ✓
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })
+                ) : (
+                  <div className="kanban-empty">
+                    {isDropActive ? "여기에 놓아 상태 변경" : col.emptyText}
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+      {confirmingAction && (
+        <ApplyConfirmModal
+          action={confirmingAction}
+          onCancel={() => setConfirmingAction(null)}
+          onConfirm={() => {
+            const target = confirmingAction;
+            setConfirmingAction(null);
+            void commitTransition(target, "applied");
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 export function ActionsPage() {
   const loc = useLocation(),
     router = useRouter();
-  const src = useResource<Action[]>(
-    href("/api/actions", { status: loc.values.status }),
-  );
+  const src = useResource<Action[]>("/api/actions");
   const topics = useResource<TopicSummary[]>("/api/topics");
   const sel = loc.values.topic || "crm_basics";
   return (
     <>
       <PageTitle
         title="내 작업"
-        description="최근 회차의 추천을 검토하고 등록한 작업의 진행 상태를 확인하세요."
+        description="최근 회차의 추천을 검토하고 등록한 작업 카드를 드래그해 진행 상태를 관리하세요."
       />
       <section className="board-section">
         <div className="section-bar">
@@ -315,70 +679,22 @@ export function ActionsPage() {
         <BoardSuggestions topic={sel} from={loc.current} />
       </section>
       <div className="section-bar">
-        <h2>등록한 작업</h2>
-        <label className="select-field compact">
-          <span>상태</span>
-          <select
-            value={loc.values.status || ""}
-            onChange={(e) => router.push(loc.patch({ status: e.target.value }))}
-          >
-            <option value="">전체</option>
-            {Object.entries(states).map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div>
+          <h2>등록한 작업</h2>
+          {src.data && <span className="badge">총 {src.data.length}건</span>}
+        </div>
+        <span className="meta">
+          카드를 끌어 상태를 옮기세요 · ‘적용 완료’는 확정 후 잠금됩니다
+        </span>
       </div>
       <Resource source={src}>
-        {(actions) =>
-          actions.length ? (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>작업명</th>
-                    <th>상태</th>
-                    <th>대상 URL</th>
-                    <th>최근 변경</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {actions.map((a) => (
-                    <tr key={a.action_id}>
-                      <th scope="row">
-                        <Link
-                          className="text-link"
-                          href={href("/actions/" + a.action_id, {
-                            from: loc.current,
-                          })}
-                        >
-                          {a.title} ›
-                        </Link>
-                      </th>
-                      <td>
-                        <span className="badge">{statusLabel(a.status)}</span>
-                      </td>
-                      <td>{a.target_url || "미지정"}</td>
-                      <td>{formatDate(a.updated_at)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <Empty
-              title={
-                loc.values.status
-                  ? "이 상태의 작업이 없습니다"
-                  : "등록한 작업이 없습니다"
-              }
-            >
-              위의 추천안을 검토한 뒤 첫 작업을 등록하세요.
-            </Empty>
-          )
-        }
+        {(actions) => (
+          <KanbanBoard
+            actions={actions}
+            from={loc.current}
+            onRefresh={src.refresh}
+          />
+        )}
       </Resource>
     </>
   );

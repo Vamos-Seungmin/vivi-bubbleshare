@@ -115,22 +115,22 @@ docker compose exec app npm run cost:replay
 
 실제 실행 중인 Docker 컨테이너(`app` + `db`)를 상대로 `ego-browser`를 구동해 과제 요구사항 전 항목의 동작을 녹화했습니다.
 
-- [**전체 통합 시연 영상 (`00-vivi-full-demo.mp4`)**](videos/00-vivi-full-demo.mp4) — 4개 챕터 전체 연속 재생 (`1분 45초`)
-- [**클립 01 · 주제 탐색·검색·필터 및 빈 상태 복구 (`01-topic-discovery-and-filters.mp4`)**](videos/01-topic-discovery-and-filters.mp4)
-- [**클립 02 · Q068 근거 대조·입력 검증·작업 상태 전이 및 컨테이너 재시작 복원 (`02-evidence-and-action-lifecycle.mp4`)**](videos/02-evidence-and-action-lifecycle.mp4)
-- [**클립 03 · 데이터 품질(456→430건)·실패 분리·원가 및 캐시 재사용 (`03-data-quality-and-cost-optimization.mp4`)**](videos/03-data-quality-and-cost-optimization.mp4)
-- [**클립 04 · Scalar 대화형 API 실시간 요청·응답 (`04-scalar-api-live-requests.mp4`)**](videos/04-scalar-api-live-requests.mp4)
+- [**전체 통합 시연 영상 (`00-vivi-full-demo.mp4`)**](videos/README.md#00--전체-통합-데모-영상-1분-15초) — 4개 챕터 전체 연속 재생 (`1분 15초`)
+- [**클립 01 · 주제 탐색·일관된 테이블 뷰·빈 상태 복구 (`01-topic-discovery-and-filters.mp4`)**](videos/README.md#01--주제-탐색--일관된-테이블-뷰--빈-상태-복구-13초)
+- [**클립 02 · Q068 근거 대조·칸반 Drag & Drop·확정 모달·재시작 복원 (`02-evidence-and-action-lifecycle.mp4`)**](videos/README.md#02--근거-대조--칸반-drag--drop--확정-모달--재시작-복원-22초)
+- [**클립 03 · 데이터 품질(456→430건)·실패 분리·원가 및 캐시 재사용 (`03-data-quality-and-cost-optimization.mp4`)**](videos/README.md#03--데이터-품질-정제--원가-계산--캐시-재사용-22초)
+- [**클립 04 · Scalar 대화형 API 실시간 요청·응답 (`04-scalar-api-live-requests.mp4`)**](videos/README.md#04--scalar-대화형-api-워크플로우--db-위계--실시간-호출-18초)
 
 ### 주요 사용자 흐름 검수 기록
 
-자동화 테스트 외에도 실제 브라우저(데스크톱 `1440×960` 및 모바일 `390×844`)에서 아래 시나리오를 직접 조작해 확인했습니다.
+자동화 테스트 외에도 실제 브라우저(데스크톱 `1440×900` 및 모바일 `390×844`)에서 아래 시나리오를 직접 조작해 확인했습니다.
 
 | 검수 시나리오 | 확인 결과 |
 |---|---|
 | **원본 적재 → 주제 탐색 첫 화면** | 456건 중 유효 430건(9월 218건·10월 212건)과 비교 쌍 205쌍이 집계되어 최상단에 **CRM 도입(`7/15 → 1/15`, `-40%p`)**이 표시됩니다. |
-| **첫 회차 단독 조회 및 목록 복귀** | `Gemini` + `9월 15일` 선택 시 15개 주제의 첫 회차 언급 수가 나오고(`확장성` `4/5`), 다음 회차 비교(`2쌍`) 전환과 뒤로 가기 시 필터 상태 복원이 자연스럽게 동작합니다. |
+| **첫 회차 단독 조회 일관성 및 복귀** | `Gemini` + `9월 15일` 선택 시 비교 회차와 **동일한 `TopicTable` 컴포넌트**에서 `비교 표본`·`이전 언급`·`차이`만 `—`로 비워진 채 15개 주제의 첫 회차 언급 수(`확장성` `4/5` 등)가 표시됩니다. |
 | **실패 관측 분리 조회** | **수집·사용량**에서 9월 실패 2건(`OBS0187`·`OBS0296`), 10월 실패 3건(`OBS0305`·`OBS0311`·`OBS0317`) 상세 확인 후 원래 회차 목록 위치로 정확히 돌아옵니다. |
-| **리드 관리 3종 추천 비교 → 작업 영속성** | `Perplexity` 리드 관리(`5/5 → 0/5`)에서 `Q066`·`Q068`·`Q070` 세 추천안의 개별 근거를 확인하고, `Q068` 작업을 등록·편집·적용 완료 처리한 뒤 컨테이너 재시작 후에도 원안과 `재측정 대기` 안내가 유지됨을 확인했습니다. |
+| **리드 관리 추천 → 칸반 Drag & Drop → 재시작 영속성** | `Q068` 작업을 등록한 뒤 **내 작업 칸반 보드**에서 `할 일 ↔ 진행 중` 즉시 전이, `적용 완료` 드롭 시 재전이 불가 확인 모달을 통한 확정·잠금, 그리고 컨테이너 재시작 후에도 칸반 상태·이력·원안이 유지됨을 확인했습니다. |
 | **빈 검색 결과 & 네트워크 오류 후 재시도** | 조건에 맞는 주제가 없을 때 **검색 지우기** 버튼으로 즉시 복귀하며, 네트워크를 끊고 저장 실패를 겪은 뒤에도 입력한 작업명과 URL 초안이 날아가지 않아 연결 복구 후 바로 재등록할 수 있습니다. |
 | **반응형 레이아웃 & Scalar 직접 호출** | 모바일(`390×844`) 메뉴 열기·닫기와 표 가로 스크롤 깨짐 없음을 확인했고, `/docs` Scalar 콘솔에서 조회(`200`)·생성(`201`)·수정(`200`) 요청을 모두 실행해 검증했습니다. |
 
@@ -143,9 +143,10 @@ docker compose exec app npm run cost:replay
   - [제품 기획 · 판단과 우선순위 (`제품 기획과 모델 선택`)](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=28-2) · [전체 페이지](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=27-2)
   - [레퍼런스 서비스들 전체 보드](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=24-2) ([14개 흐름 목차](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=51-282) · [Google Search Console](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=51-179) · [AthenaHQ 흐름](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=51-85) / [섹션](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=25-36) · [Ahrefs 흐름](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=51-2) / [Brand Radar 섹션](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=25-79))
 - **세부 흐름별 프레임**:
-  - [첫 회차(9월 15일) 주제 목록](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=205-1630)
+  - [첫 회차(9월 15일) 일관된 주제 탐색 테이블](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=205-1630)
   - [질문별 전후 답변 원문 비교](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=151-3854)
   - [3가지 추천안 비교 화면](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=106-291)
+  - [내 작업 · 3열 Drag & Drop 칸반 보드](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=107-323) · [적용 완료 드롭 확정 모달](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=238-1935)
   - [등록한 작업 상세 및 근거 복원](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=107-627)
   - [9월 실패 관측 목록](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=205-1349) · [10월 실패 관측 목록](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=205-1388)
 

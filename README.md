@@ -99,9 +99,9 @@ npm run dev
 | **Ahrefs (Brand Radar)** | 자사·경쟁사 언급 점유율과 채널·주제별 필터 탐색 경험을 참고해 주제 탐색 테이블과 상세 비교 뷰를 다듬었습니다. | [실사용 흐름 분석](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=51-2) · [Brand Radar 섹션](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI-%C2%B7-Discovery---Actions?node-id=25-79) |
 
 - **VIVI 화면 설계에서 함께 보면 좋은 포인트**:
-  - **주제 탐색 & 채널별 상세**: 언급률 하락 폭이 큰 주제를 상단에 배치하고, 첫 수집 회차(9월 15일) 단독 조회와 두 회차 비교 조회(`9월 15일 → 10월 6일`)의 정보 밀도를 구분했습니다.
-  - **추천안 비교 & 답변 근거 대조**: 마케터가 숫자가 아닌 원문과 인용 출처를 보고 판단할 수 있도록 전후 답변 카드를 나란히 배치했어요.
-  - **데이터 품질 & 수집·사용량**: 수집 실패(`failed`)를 단순 ‘미언급’으로 오해하지 않도록 별도 배지와 필터 경로로 분리했습니다.
+  - **일관된 주제 탐색 테이블**: 언급률 하락 폭이 큰 주제를 상단에 배치하고, 첫 수집 회차(`9월 15일`) 단독 조회와 두 회차 비교 조회(`9월 15일 → 10월 6일`) 모두 **동일한 `TopicTable` 뷰**를 유지하되 첫 회차는 비교 표본·이전 언급·차이만 `—`로 비워 혼란을 없앴습니다. ([첫 회차 테이블 보기](docs/images/first-round-table.png))
+  - **내 작업 Drag & Drop 칸반 보드**: 상단의 `이번 회차 추천` 검토 영역과 하단의 3열(`할 일` · `진행 중` · `적용 완료`) 칸반 보드를 결합해 카드를 끌어다 놓으며 상태를 관리합니다. `적용 완료`에 놓을 때는 비가역 확정 안내 모달을 거쳐 적용일을 자동 기록합니다. ([칸반 보드 보기](docs/images/kanban-board.png))
+  - **추천안 비교 & 데이터 품질 분리**: 전후 답변 원문·인용 출처를 나란히 배치하고, 수집 실패(`failed`)를 단순 ‘미언급’으로 오해하지 않도록 별도 배지와 필터 경로로 분리했습니다.
 
 ### 2. API 명세 확인 및 직접 실행해보기 (Scalar)
 
@@ -172,15 +172,15 @@ docker compose exec db psql -U vivi -d vivi -c "SELECT included, exclusion_reaso
 
 로컬에서 앱을 띄우거나 영상 파일을 내려받지 않아도, GitHub 웹 화면에서 곧장 재생할 수 있도록 `ego-browser`로 구동 화면(`1440×900 · 30fps`)을 녹화해 두었어요. 아래 플레이어에서 **전체 통합 데모 영상**을 바로 재생하거나, [**데모 영상 전용 페이지 (`docs/videos/README.md`)**](docs/videos/README.md)로 이동해 5개 클립을 모두 웹 플레이어로 확인하실 수 있습니다.
 
-https://github.com/user-attachments/assets/6266832b-ab06-4bd1-bcfa-3df1c3aef709
+https://github.com/user-attachments/assets/00e90e5a-b939-4599-a31c-513d7976ecc8
 
 | 녹화 영상 (`30fps`) | 분량 | 바로 재생 / 원본 파일 | 시연하는 과제 PDF 요구사항 및 주요 동작 |
 |---|---:|---|---|
-| **00 · 전체 통합 데모 영상** | `1분 32초` | [**웹에서 바로 재생**](docs/videos/README.md#00--전체-통합-데모-영상-1분-32초) · [MP4](docs/videos/00-vivi-full-demo.mp4) | 아래 네 가지 30fps 클립을 처음부터 끝까지 하나로 이어 붙인 전체 워크스루 영상입니다. |
-| **01 · 주제 탐색 · 검색 · 필터 · 빈 상태 복구** | `19초` | [**웹에서 바로 재생**](docs/videos/README.md#01--주제-탐색--검색--필터--빈-상태-복구-19초) · [MP4](docs/videos/01-topic-discovery-and-filters.mp4) | **`01 해결할 문제` · `02 프론트엔드/공통 품질`** — 언급률 하락 폭순 정렬(`CRM 도입 7/15 → 1/15`), 빈 검색 결과 안내와 즉시 초기화, 첫 회차 단독 vs 전후 회차·채널 필터 전환, 리드 관리 상세 진입을 보여 줍니다. |
-| **02 · 근거 대조 · 입력 검증 · 작업 영속성(재시작)** | `31초` | [**웹에서 바로 재생**](docs/videos/README.md#02--근거-대조--입력-검증--작업-영속성재시작-31초) · [MP4](docs/videos/02-evidence-and-action-lifecycle.mp4) | **`02 백엔드/핵심 흐름` · `03 자율 문제 해결`** — 3종 추천안(`Q066`·`Q068`·`Q070`) 비교, `Q068` 전후 원문·인용 대조, 잘못된 URL(`ftp://`) 입력 검증 오류 처리, 작업 등록(`201`) → 상태 변경(`진행 중` → `적용 완료`) → **실제 `docker compose restart app` 재기동 후 작업·이력·원안 복원**까지 한 번에 담았습니다. |
+| **00 · 전체 통합 데모 영상** | `1분 15초` | [**웹에서 바로 재생**](docs/videos/README.md#00--전체-통합-데모-영상-1분-15초) · [MP4](docs/videos/00-vivi-full-demo.mp4) | 아래 네 가지 30fps 클립을 처음부터 끝까지 하나로 이어 붙인 전체 워크스루 영상입니다. |
+| **01 · 주제 탐색 · 일관된 테이블 뷰 · 빈 상태 복구** | `13초` | [**웹에서 바로 재생**](docs/videos/README.md#01--주제-탐색--일관된-테이블-뷰--빈-상태-복구-13초) · [MP4](docs/videos/01-topic-discovery-and-filters.mp4) | **`01 해결할 문제` · `02 프론트엔드/공통 품질`** — 언급률 하락 폭순 정렬(`CRM 도입 7/15 → 1/15`), 빈 검색 결과 안내와 즉시 초기화, **첫 회차 단독 조회 시에도 동일한 `TopicTable` 유지(`—` 빈 칸 표시)**, 리드 관리 상세 진입을 보여 줍니다. |
+| **02 · 근거 대조 · 칸반 Drag & Drop · 확정 모달 · 재시작** | `22초` | [**웹에서 바로 재생**](docs/videos/README.md#02--근거-대조--칸반-drag--drop--확정-모달--재시작-복원-22초) · [MP4](docs/videos/02-evidence-and-action-lifecycle.mp4) | **`02 백엔드/핵심 흐름` · `03 자율 문제 해결`** — 3종 추천안(`Q066`·`Q068`·`Q070`) 비교, `Q068` 전후 원문·인용 대조, 잘못된 URL(`ftp://`) 검증 오류, 작업 등록(`201`) → **칸반 Drag & Drop(`할 일` → `진행 중` → `적용 완료` 확정 확인 모달)** → **실제 `docker compose restart app` 재기동 후 복원**까지 담았습니다. |
 | **03 · 데이터 품질 정제 · 원가 계산 · 캐시 재사용** | `22초` | [**웹에서 바로 재생**](docs/videos/README.md#03--데이터-품질-정제--원가-계산--캐시-재사용-22초) · [MP4](docs/videos/03-data-quality-and-cost-optimization.mp4) | **`04 비용 최적화` · `06 데이터 품질 검증`** — `456건 → 430건` 제외 사유 분리, `OBS0127` 요약값 불일치 자동 보정, `OBS0187` 실패 관측 분리, 월 원가(`$40.50 → $18.915` · 마진 `81.085%`) 및 신규 생성(`generated`) vs 캐시 재사용(`reused` · `1/48세트`) 동작을 시연합니다. |
-| **04 · Scalar 대화형 API (워크플로우 · DB 위계 · 실시간 호출)** | `20초` | [**웹에서 바로 재생**](docs/videos/README.md#04--scalar-대화형-api-워크플로우--db-위계--실시간-호출-20초) · [MP4](docs/videos/04-scalar-api-live-requests.mp4) | **`02 백엔드 API` · `05 기술 조건`** — 워크플로우 4단계 그룹과 DB 스키마 4계층(`L1`~`L4`)으로 구조화된 `/docs` Scalar 콘솔에서 `GET /api/topics`, `GET /api/actions`(재시작 후 보존된 작업 JSON), `Models` 위계를 실시간 확인합니다. |
+| **04 · Scalar 대화형 API (워크플로우 · DB 위계 · 실시간 호출)** | `18초` | [**웹에서 바로 재생**](docs/videos/README.md#04--scalar-대화형-api-워크플로우--db-위계--실시간-호출-18초) · [MP4](docs/videos/04-scalar-api-live-requests.mp4) | **`02 백엔드 API` · `05 기술 조건`** — 워크플로우 4단계 그룹과 DB 스키마 4계층(`L1`~`L4`)으로 구조화된 `/docs` Scalar 콘솔에서 `GET /api/topics`, `GET /api/actions`(재시작 후 보존된 작업 JSON), `Models` 위계를 실시간 확인합니다. |
 
 ---
 
@@ -202,12 +202,15 @@ https://github.com/user-attachments/assets/6266832b-ab06-4bd1-bcfa-3df1c3aef709
 
 ![Q068의 이전 답변과 현재 답변을 나란히 보여 주고 추천에 사용한 인용을 표시한 화면](docs/images/citation-comparison.png)
 
-### 3단계 · 작업명을 바꾸고 서버를 재시작해도 처음 근거가 남나요?
+### 3단계 · 칸반에서 상태를 옮기고 서버를 재시작해도 처음 근거가 남나요?
 
-왼쪽 **내 작업** 메뉴([바로 열기](http://localhost:3000/actions))에서 방금 등록한 작업을 열고, **작업 정보·상태 편집**을 눌러 제목을 원하는 이름으로 바꾼 뒤 상태를 **적용 완료**(적용일 함께 선택)로 저장해 보세요.  
-그다음 터미널에서 `docker compose restart`로 컨테이너를 재시작하고 다시 같은 작업을 열어봅니다. 수정한 작업명과 상태 변경 이력이 그대로 남아 있는 것은 물론, **답변 근거**를 펼치면 처음 이 작업을 선택할 때 봤던 `Q068`의 전후 답변(`OBS0405 → OBS0408`)과 인용(`C00975 → C00983`), 설정 체크리스트 원안이 변함없이 복원됩니다.
+왼쪽 **내 작업** 메뉴([바로 열기](http://localhost:3000/actions))를 열면 상단에 **이번 회차 추천**이, 하단에 **할 일 · 진행 중 · 적용 완료** 3열 칸반 보드가 나타납니다. ([칸반 보드 스크린샷](docs/images/kanban-board.png))  
+방금 등록한 카드를 마우스로 끌어 **진행 중** 열로 옮긴 뒤, 다시 **적용 완료** 열에 놓아 보세요. 재전이 불가 안내 모달에서 **적용 완료로 확정**을 누르면 오늘 날짜가 적용일로 자동 저장되고 카드가 잠금됩니다.  
+그다음 터미널에서 `docker compose restart`로 컨테이너를 재시작하고 다시 작업을 열어보면, 칸반 상태와 진행 기록(`작업 등록 → 진행 중 → 적용 완료`)이 그대로 남아 있는 것은 물론, **답변 근거**에서 `Q068`의 전후 답변(`OBS0405 → OBS0408`)과 인용(`C00975 → C00983`), 설정 체크리스트 원안이 변함없이 복원됩니다.
 
-![작업명을 바꾼 뒤에도 최초 추천 원안과 적용 완료까지의 진행 기록이 보존된 화면](docs/images/saved-action.png)
+![내 작업의 상단 추천 검토와 하단 3열 Drag & Drop 칸반 보드 화면](docs/images/kanban-board.png)
+
+![컨테이너 재시작 뒤에도 최초 추천 원안과 적용 완료까지의 진행 기록이 보존된 화면](docs/images/saved-action.png)
 
 ---
 
@@ -263,13 +266,13 @@ https://github.com/user-attachments/assets/6266832b-ab06-4bd1-bcfa-3df1c3aef709
 
 | 과제 항목 | 해결 방식 요약 | 바로 확인하기 |
 |---|---|---|
-| **01 · 해결할 문제** | 언급률이 가장 크게 떨어진 주제를 먼저 보여 주고, 전후 답변·인용 비교부터 개선 작업 등록까지 한 흐름으로 연결했습니다. | [클립 01 재생](docs/videos/README.md#01--주제-탐색--검색--필터--빈-상태-복구-19초) · [주제 탐색 화면](docs/images/topic-explorer.png) · [웹 앱 열기](http://localhost:3000) |
-| **02 · 프론트엔드 필수 기능** | 주제명 검색, 채널·회차 필터, 언급률 하락 폭 정렬, 추천 검토 및 작업 생성·편집·상태 필터 UI를 구현했습니다. | [클립 01 재생](docs/videos/README.md#01--주제-탐색--검색--필터--빈-상태-복구-19초) · [채널별 비교](docs/images/lead-comparison.png) · [화면 컴포넌트](src/components/) |
-| **02 · 백엔드 & DB 영속성** | PostgreSQL에 작업(`actions`)과 상태 변경 이력(`action_events`)을 트랜잭션으로 함께 저장해 새로고침·컨테이너 재시작 뒤에도 그대로 복원됩니다. | [클립 02 재생](docs/videos/README.md#02--근거-대조--입력-검증--작업-영속성재시작-31초) · [저장된 작업 화면](docs/images/saved-action.png) · [작업 도메인 코드](src/domain/actions.ts) |
-| **02 · API 연동 & 공통 품질** | 로딩·빈 검색 결과 초기화·오류 시 입력 초안 유지 후 재시도를 지원하며, 서버는 잘못된 URL·적용일·상태 역전(`409`)을 엄격히 검증합니다. | [클립 02 재생](docs/videos/README.md#02--근거-대조--입력-검증--작업-영속성재시작-31초) · [빈 검색 결과](docs/images/empty-search.png) · [HTTP 통합 테스트](scripts/test-api.mjs) |
-| **03 · 자율 문제 해결** | 추천안마다 개별 질문·전후 답변·선택 인용·기대 결과물을 스냅샷으로 보존해 작업명 변경 후에도 최초 근거를 복원합니다. | [클립 02 재생](docs/videos/README.md#02--근거-대조--입력-검증--작업-영속성재시작-31초) · [Q068 근거 대조](docs/images/citation-comparison.png) · [데이터·근거 모델](docs/data-and-quality.md#3부--작업명을-바꿔도-왜-처음-근거가-남나요) |
+| **01 · 해결할 문제** | 언급률이 가장 크게 떨어진 주제를 먼저 보여 주고, 전후 답변·인용 비교부터 개선 작업 등록까지 한 흐름으로 연결했습니다. | [클립 01 재생](docs/videos/README.md#01--주제-탐색--일관된-테이블-뷰--빈-상태-복구-13초) · [주제 탐색 화면](docs/images/topic-explorer.png) · [웹 앱 열기](http://localhost:3000) |
+| **02 · 프론트엔드 필수 기능** | 회차 간 일관된 `TopicTable`, 채널·검색 필터, 추천 검토, 그리고 **3열 Drag & Drop 칸반 보드(`적용 완료` 확정 확인 모달 포함)** UI를 구현했습니다. | [클립 01 재생](docs/videos/README.md#01--주제-탐색--일관된-테이블-뷰--빈-상태-복구-13초) · [칸반 보드](docs/images/kanban-board.png) · [화면 컴포넌트](src/components/) |
+| **02 · 백엔드 & DB 영속성** | PostgreSQL에 작업(`actions`)과 상태 변경 이력(`action_events`)을 트랜잭션으로 함께 저장해 새로고침·컨테이너 재시작 뒤에도 그대로 복원됩니다. | [클립 02 재생](docs/videos/README.md#02--근거-대조--칸반-drag--drop--확정-모달--재시작-복원-22초) · [저장된 작업 화면](docs/images/saved-action.png) · [작업 도메인 코드](src/domain/actions.ts) |
+| **02 · API 연동 & 공통 품질** | 로딩·빈 검색 결과 초기화·오류 시 입력 초안 유지 후 재시도를 지원하며, 서버는 잘못된 URL·적용일·상태 역전(`409`)을 엄격히 검증합니다. | [클립 02 재생](docs/videos/README.md#02--근거-대조--칸반-drag--drop--확정-모달--재시작-복원-22초) · [빈 검색 결과](docs/images/empty-search.png) · [HTTP 통합 테스트](scripts/test-api.mjs) |
+| **03 · 자율 문제 해결** | 추천안마다 개별 질문·전후 답변·선택 인용·기대 결과물을 스냅샷으로 보존해 작업명·상태 변경 후에도 최초 근거를 복원합니다. | [클립 02 재생](docs/videos/README.md#02--근거-대조--칸반-drag--drop--확정-모달--재시작-복원-22초) · [Q068 근거 대조](docs/images/citation-comparison.png) · [데이터·근거 모델](docs/data-and-quality.md#3부--작업명을-바꿔도-왜-처음-근거가-남나요) |
 | **04 · 원가·품질·규모 변화** | 근거 캐시와 S·L·M 티어 분리로 월 원가 `$18.915`(마진 `81.085%`) 및 48세트 예산 보호를 구현하고 1,000회 재현 스크립트로 검증했습니다. | [클립 03 재생](docs/videos/README.md#03--데이터-품질-정제--원가-계산--캐시-재사용-22초) · [비용 화면](docs/images/monthly-cost.png) · [원가·확장 분석](docs/cost-and-verification.md#1부--월-원가-계산과-모델-티어-최적화) |
-| **05 · 기술 조건 & 문서화** | React 19 + TypeScript + Next.js(Node.js) + PostgreSQL(Drizzle)을 Docker Compose로 묶고, Figma·Scalar·Drizzle Studio 가이드를 갖췄습니다. | [클립 04 재생](docs/videos/README.md#04--scalar-대화형-api-워크플로우--db-위계--실시간-호출-20초) · [아키텍처·API](docs/architecture-and-api.md) · [Scalar 열기](http://localhost:3000/docs) |
+| **05 · 기술 조건 & 문서화** | React 19 + TypeScript + Next.js(Node.js) + PostgreSQL(Drizzle)을 Docker Compose로 묶고, Figma·Scalar·Drizzle Studio 가이드를 갖췄습니다. | [클립 04 재생](docs/videos/README.md#04--scalar-대화형-api-워크플로우--db-위계--실시간-호출-18초) · [아키텍처·API](docs/architecture-and-api.md) · [Scalar 열기](http://localhost:3000/docs) |
 | **06 · 검증 및 한계 설명** | OpenAPI 스키마 대조 테스트 5종, 2,679행 적재 전수 대조, 모바일·데스크톱 화면 검수를 통과했습니다. | [전체 데모 영상 재생](docs/videos/README.md) · [전체 검증 리포트](docs/cost-and-verification.md#2부--자동화-테스트와-재현-환경) |
 
 ### 완성 범위와 후속 과제

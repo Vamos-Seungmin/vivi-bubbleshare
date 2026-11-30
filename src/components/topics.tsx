@@ -43,6 +43,71 @@ function Count({ label, value }: { label: string; value: Counts }) {
   );
 }
 
+function TopicTable({
+  rows,
+  to,
+}: {
+  rows: TopicSummary[];
+  to: (row: TopicSummary) => string;
+}) {
+  return (
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>주제</th>
+            <th>비교 표본</th>
+            <th>이전 언급</th>
+            <th>현재 언급</th>
+            <th>차이</th>
+            <th>
+              <span className="sr-only">상세</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const hasBaseline = r.baseline_round !== null;
+            return (
+              <tr key={r.topic_id}>
+                <th scope="row">
+                  <Link href={to(r)}>{r.label}</Link>
+                </th>
+                <td>{hasBaseline ? r.pairs + "쌍" : "—"}</td>
+                <td>{r.baseline ? fraction(r.baseline) : "—"}</td>
+                <td>{fraction(r.current)}</td>
+                <td>
+                  {hasBaseline ? (
+                    <span
+                      className={
+                        "change " +
+                        (r.delta_pp !== null && r.delta_pp < 0 ? "down" : "")
+                      }
+                    >
+                      {delta(r.delta_pp)}
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </td>
+                <td>
+                  <Link
+                    className="text-link"
+                    href={to(r)}
+                    aria-label={r.label + " 분석 열기"}
+                  >
+                    분석 열기 ›
+                  </Link>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function TopicList() {
   const loc = useLocation();
   const input = loc.values.q || "";
@@ -62,10 +127,10 @@ export function TopicList() {
   return (
     <>
       <PageTitle
-        title={first ? "첫 회차 주제 목록" : "주제 탐색"}
+        title="주제 탐색"
         description={
           first
-            ? "9월 15일에 OrbitCRM을 언급한 답변 수와 유효 응답 수입니다. 첫 수집에는 비교할 이전 회차가 없습니다."
+            ? "9월 15일 첫 수집에서 자사를 언급한 답변 수와 유효 응답 수를 확인합니다."
             : "같은 질문·채널에서 자사를 언급한 답변 수를 두 회차에 걸쳐 비교합니다."
         }
       />
@@ -107,7 +172,7 @@ export function TopicList() {
               <ScopeControls />
               <div className="section-bar">
                 <div>
-                  <h2>{first ? "첫 수집 기록" : "주제별 변화"}</h2>
+                  <h2>주제별 변화</h2>
                   <span className="badge">
                     {first ? "주제명순" : "언급률 하락 폭순"}
                   </span>
@@ -128,71 +193,8 @@ export function TopicList() {
                     검색 지우기
                   </button>
                 </Empty>
-              ) : first ? (
-                <div className="card-grid">
-                  {rows.map((row) => (
-                    <Link
-                      className="topic-card"
-                      key={row.topic_id}
-                      href={to(row)}
-                    >
-                      <strong>{row.label}</strong>
-                      <span>
-                        자사 언급 {fraction(row.current)}건 <b aria-hidden>›</b>
-                      </span>
-                    </Link>
-                  ))}
-                </div>
               ) : (
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>주제</th>
-                        <th>비교 표본</th>
-                        <th>이전 언급</th>
-                        <th>현재 언급</th>
-                        <th>차이</th>
-                        <th>
-                          <span className="sr-only">상세</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((r) => (
-                        <tr key={r.topic_id}>
-                          <th scope="row">
-                            <Link href={to(r)}>{r.label}</Link>
-                          </th>
-                          <td>{r.pairs}쌍</td>
-                          <td>{r.baseline ? fraction(r.baseline) : "—"}</td>
-                          <td>{fraction(r.current)}</td>
-                          <td>
-                            <span
-                              className={
-                                "change " +
-                                (r.delta_pp !== null && r.delta_pp < 0
-                                  ? "down"
-                                  : "")
-                              }
-                            >
-                              {delta(r.delta_pp)}
-                            </span>
-                          </td>
-                          <td>
-                            <Link
-                              className="text-link"
-                              href={to(r)}
-                              aria-label={r.label + " 분석 열기"}
-                            >
-                              분석 열기 ›
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <TopicTable rows={rows} to={to} />
               )}
               <div className="table-count">{rows.length}개 주제</div>
             </>
