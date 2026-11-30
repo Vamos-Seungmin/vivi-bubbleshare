@@ -163,7 +163,9 @@ export const actions = pgTable(
       .references(() => recommendedActions.recommendation_id),
     title: text().notNull(),
     target_url: text(),
-    status: text().notNull().default('todo'),
+    status: text({ enum: ['todo', 'in_progress', 'applied'] })
+      .notNull()
+      .default('todo'),
     applied_at: instant('applied_at'),
     created_at: created(),
     updated_at: instant('updated_at').notNull().defaultNow(),

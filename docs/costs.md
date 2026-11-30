@@ -1,6 +1,6 @@
 # 분석·추천 원가와 품질 검증
 
-월 구독료 $100, 고객 100개사, 고객당 월 분석·추천 실행 1,000회가 과제의 기준이다. 목록 조회·작업 등록·상태 변경은 분석 요청에서 제외한다. 시드는 고정 데이터와 대표 시연을 준비한다. 실험은 별도의 빈 DB에서 원본만 적재한 상태로 시작한다. [제공 단가와 품질 가정](../VIVI_MVP_Sample_Dataset/pricing_assumptions.json) · [Figma 비용 시나리오](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI?node-id=63-33)
+월 구독료 $100, 고객 100개사, 고객당 월 분석·추천 실행 1,000회가 과제의 기준이다. 목록 조회·작업 등록·상태 변경은 분석 요청에서 제외한다. 시드는 고정 데이터와 대표 시연을 준비한다. 평가용 시드의 추천은 제공 예시로 취급해 앱의 월별 생성 카운터에서 제외한다. 원가 실험은 별도의 빈 DB에서 원본만 적재해 사전 생성분을 무료 캐시로 사용하는 효과를 없앴다. 실제 서비스에서 미리 생성하는 추천도 해당 월의 신규 세트와 호출 원가에 포함해야 한다. [제공 단가와 품질 가정](../VIVI_MVP_Sample_Dataset/pricing_assumptions.json) · [Figma 비용 시나리오](https://www.figma.com/design/XavhMQMv3Kd8Vj4HzJ7zW6/VIVI?node-id=63-33)
 
 ## 비교 조건
 

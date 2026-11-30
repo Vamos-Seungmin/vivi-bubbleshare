@@ -1,6 +1,6 @@
 # 실행 환경과 API 계약
 
-한 Next.js 앱에서 React 화면과 Node.js Route Handler를 제공한다. 작업·상태 이력과 확정된 분석 결과는 PostgreSQL에 저장한다. Drizzle 마이그레이션을 개발 환경과 평가 환경에 같이 적용한다.
+한 Next.js 앱에서 React 화면과 Node.js Route Handler를 제공한다. 작업·상태 이력과 확정된 분석 결과는 PostgreSQL에 저장한다. Drizzle 스키마와 마이그레이션을 두 환경에 같이 적용한다. 작업 조회·등록은 Drizzle 쿼리 빌더와 트랜잭션을 사용하며, 품질 뷰·스냅샷 집계와 행 잠금에는 PostgreSQL SQL과 pg 드라이버를 사용한다.
 
 | 실행 경로 | 앱 | PostgreSQL | 접속 주소 |
 |---|---|---|---|

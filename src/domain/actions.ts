@@ -1,4 +1,6 @@
-import { pool } from '../db/client';
+import { desc, eq } from 'drizzle-orm';
+import { db } from '../db/client';
+import { actions, actionEvents, recommendedActions } from '../db/schema';
 import { transaction } from '../db/transaction';
 import { getRecommendation } from './analysis';
 import { DomainError } from './errors';
@@ -9,19 +11,20 @@ type StoredAction = Omit<Action, 'applied_at' | 'created_at' | 'updated_at'> & {
   created_at: Date;
   updated_at: Date;
 };
-function asAction(row: StoredAction): Action {
+function asAction(row: StoredAction | typeof actions.$inferSelect): Action {
   return {
     ...row,
-    applied_at: row.applied_at?.toISOString() ?? null,
-    created_at: row.created_at.toISOString(),
-    updated_at: row.updated_at.toISOString(),
+    applied_at: row.applied_at ? new Date(row.applied_at).toISOString() : null,
+    created_at: new Date(row.created_at).toISOString(),
+    updated_at: new Date(row.updated_at).toISOString(),
   };
 }
-export async function listActions(status?: string): Promise<Action[]> {
-  const { rows } = await pool.query<StoredAction>(
-    'select * from actions where ($1::text is null or status=$1) order by created_at desc,action_id',
-    [status ?? null]
-  );
+export async function listActions(status?: Status): Promise<Action[]> {
+  const rows = await db
+    .select()
+    .from(actions)
+    .where(status ? eq(actions.status, status) : undefined)
+    .orderBy(desc(actions.created_at), actions.action_id);
   return rows.map(asAction);
 }
 export async function getAction(id: string): Promise<ActionDetail> {
@@ -54,27 +57,33 @@ export async function getAction(id: string): Promise<ActionDetail> {
 }
 
 export async function createAction(input: ActionInput): Promise<{ created: boolean; action: Action }> {
-  return transaction(async (client) => {
-    await getRecommendation(input.recommendation_id, client);
-    const result = await client.query<StoredAction>(
-      `insert into actions (recommendation_id,title,target_url)
-      values($1,$2,$3) on conflict(recommendation_id) do nothing returning *`,
-      [input.recommendation_id, input.title.trim(), input.target_url ?? null]
-    );
-    if (!result.rowCount) {
-      const prior = await client.query<StoredAction>('select * from actions where recommendation_id=$1', [
-        input.recommendation_id,
-      ]);
-      return { created: false, action: asAction(prior.rows[0]) };
+  return db.transaction(async (tx) => {
+    const [recommendation] = await tx
+      .select({ id: recommendedActions.recommendation_id })
+      .from(recommendedActions)
+      .where(eq(recommendedActions.recommendation_id, input.recommendation_id));
+    if (!recommendation) throw new DomainError(404, 'NOT_FOUND', '추천 원안을 찾을 수 없습니다.');
+
+    const [inserted] = await tx
+      .insert(actions)
+      .values({
+        recommendation_id: recommendation.id,
+        title: input.title.trim(),
+        target_url: input.target_url ?? null,
+      })
+      .onConflictDoNothing({ target: actions.recommendation_id })
+      .returning();
+    if (!inserted) {
+      const [prior] = await tx.select().from(actions).where(eq(actions.recommendation_id, recommendation.id));
+      return { created: false, action: asAction(prior) };
     }
-    const action = asAction(result.rows[0]);
-    await client.query(
-      "insert into action_events (action_id,event_type,to_status) values($1,'created','todo')",
-      [action.action_id]
-    );
-    return { created: true, action };
+    await tx
+      .insert(actionEvents)
+      .values({ action_id: inserted.action_id, event_type: 'created', to_status: 'todo' });
+    return { created: true, action: asAction(inserted) };
   });
 }
+
 export async function updateAction(id: string, patch: ActionPatch): Promise<Action> {
   return transaction(async (client) => {
     const result = await client.query<StoredAction>('select * from actions where action_id=$1 for update', [
